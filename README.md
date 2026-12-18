@@ -1,17 +1,60 @@
-# camscanner-pdf-nometa
+# PDF Scanner
 
-Escáner web que abre en inglés. El selector de la barra superior ofrece español, ruso, chino simplificado, hindi, árabe estándar, francés, bengalí y portugués de Brasil. Captura páginas con la cámara o importa JPG, PNG y WebP. Ajusta las cuatro esquinas, rota y ordena las páginas. Descarga un solo PDF.
+Scan and export a PDF without embedded document or image metadata. PDF Scanner is a browser-based tool that processes pages on your device and downloads them as a single PDF.
 
-## Ejecutar
+**Documentation:** [English](README.md) · [Español](docs/README.es.md) · [Русский](docs/README.ru.md) · [简体中文](docs/README.zh-Hans.md) · [हिन्दी](docs/README.hi.md) · [العربية](docs/README.ar.md) · [Français](docs/README.fr.md) · [বাংলা](docs/README.bn.md) · [Português](docs/README.pt-BR.md)
 
-Requiere Node.js 22.14 o posterior.
+## What can you use it for?
+
+- Turn photos of receipts, notes, forms, or paper documents into a multipage PDF.
+- Remove embedded photo metadata such as camera details and GPS coordinates when creating the PDF.
+- Crop, rotate, reorder, and remove pages before downloading. The app runs locally and requires no account or document database.
+
+## Quick start
+
+Install [Node.js](https://nodejs.org/) 22.14 or newer, which includes npm. Git is needed to clone the repository.
 
 ```sh
+git clone https://github.com/srllamadev/camscanner-pdf-nometa.git
+cd camscanner-pdf-nometa
 npm ci
 npm run dev
 ```
 
-Abre la dirección que muestra Vite. La vista en vivo usa `localhost` en desarrollo y HTTPS al acceder desde otro dispositivo. Si la cámara en vivo falla, la app ofrece el selector de captura del dispositivo y permite importar fotos.
+Open the local URL printed by Vite in your browser. For live camera access, use `localhost` on the same device or serve the app over HTTPS. You can also import images if camera access is unavailable.
+
+## Using the scanner
+
+1. Open the app. Use the language selector in the header if needed.
+2. Choose **Open camera** to capture a page or **Import images** to select JPG, PNG, or WebP files.
+3. Drag the four corners to crop each page, rotate if needed, and select **Add page**.
+4. Edit, reorder, or delete pages in the **Pages** panel. Select **Download PDF** when ready.
+
+### Screenshots
+
+**1. Start in the scan panel**
+
+![Scan panel with camera and import controls](assets/img/1_Panel.png)
+
+**2. Select an image to import**
+
+![File picker for importing an image](assets/img/2-Import-Image.png)
+
+**3. Adjust the crop and add the page**
+
+![Crop editor with four corner handles](assets/img/3-Add-Page.png)
+
+**4. Review pages and download the PDF**
+
+![Pages panel with the download button](assets/img/4-export.png)
+
+## Privacy and limits
+
+Images are decoded, cropped, and re-encoded in the browser. The app strips optional JPEG metadata blocks and creates a new PDF with automatic document metadata disabled. It does not upload documents or store a document history. The session clears when the download starts.
+
+The app accepts up to 12 pages, 24 MiB per imported image, and 32 MiB of processed page images per session. Visible text and markings remain in the page pixels. The browser controls the final save location and may use temporary storage internally.
+
+## Build and verify
 
 ```sh
 npm test
@@ -19,21 +62,21 @@ npm run build
 npm run preview
 ```
 
-`dist/` se puede servir desde un alojamiento estático HTTPS.
+The tests check JPEG metadata removal and the generated PDF structure. Serve `dist/` from a static HTTPS host for deployment.
 
-## Datos y exportación
+## Project structure
 
-- La aplicación procesa todo en el navegador. La sesión contiene hasta 12 páginas y 32 MiB en JPEGs procesados, con un lado máximo de 2600 píxeles por página. Las imágenes importadas admiten hasta 24 MiB por archivo.
-- Al confirmar cada página se descarta la referencia al original y se conserva el JPEG procesado con su miniatura. Volver a editar una página recorta a partir de esa versión. El recorte original completo se recupera importando o capturando la imagen otra vez.
-- La app descarga un PDF con un nombre en el idioma activo y con páginas A4 verticales u horizontales según la imagen. Crea el PDF con los metadatos automáticos desactivados e incrusta únicamente JPEGs reencodificados sin segmentos APP ni comentarios.
-- Al iniciar la descarga se vacía la sesión y se liberan las miniaturas y la cámara. El enlace temporal de descarga se libera después de entregarlo al navegador. El navegador gestiona la confirmación de guardado y el destino final. Cancelar la descarga en el navegador después de iniciarla no restaura la sesión.
-- La app no usa una base de datos, almacenamiento web ni un servidor de documentos. El navegador puede gestionar internamente archivos temporales. Las fechas del sistema de archivos y los datos visibles en las páginas pertenecen al archivo guardado y a su contenido, respectivamente.
+```text
+assets/img/        Screenshots used in the documentation
+docs/              Translated READMEs
+src/main.ts        Camera, editor, and session flow
+src/scan-image.ts  Image decoding, cropping, and encoding
+src/jpeg.ts        JPEG metadata filtering
+src/pdf.ts         PDF generation
+src/i18n.ts        Interface messages and language selection
+src/locales/       Additional translations
+tests/             Metadata tests
+AGENTS.md          Instructions for coding agents
+```
 
-## Código
-
-- `src/main.ts` gestiona la sesión, la cámara y el editor.
-- `src/i18n.ts` y `src/locales/` contienen los textos de la interfaz.
-- `src/scan-image.ts` aplica orientación, rotación, recorte de perspectiva y compresión.
-- `src/jpeg.ts` conserva la información necesaria para decodificar el JPEG y descarta metadatos opcionales.
-- `src/pdf.ts` arma el PDF nuevo con las imágenes procesadas.
-- `npm test` comprueba bloques de metadatos en JPEG y la estructura de un PDF multipágina.
+Coding agents can use [AGENTS.md](AGENTS.md) for project commands, privacy requirements, and implementation guidance.
