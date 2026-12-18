@@ -21,6 +21,8 @@ npm ci
 npm run dev
 ```
 
+On Windows, after cloning or extracting the repository, double-click **Start-Scanner.bat**. It installs dependencies on first use and opens the scanner in your browser. Keep the window open while using the app. Press `Ctrl+C` to stop it.
+
 Open the local URL printed by Vite in your browser. For live camera access, use `localhost` on the same device or serve the app over HTTPS. You can also import images if camera access is unavailable.
 
 ## Using the scanner

@@ -23,6 +23,8 @@ npm ci
 npm run dev
 ```
 
+No Windows, após clonar ou extrair o repositório, clique duas vezes em **Start-Scanner.bat**. Ele instala as dependências no primeiro uso e abre o scanner no navegador. Mantenha a janela aberta enquanto usa o aplicativo. Pressione `Ctrl+C` para parar o servidor.
+
 Abra no navegador o endereço local exibido pelo Vite. Para usar a câmera ao vivo, utilize `localhost` no mesmo dispositivo ou sirva o aplicativo por HTTPS. Você também pode importar imagens.
 
 ## Como usar o scanner
