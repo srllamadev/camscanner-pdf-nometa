@@ -1,8 +1,17 @@
+import { ar } from './locales/ar.ts';
+import { bn } from './locales/bn.ts';
+import { fr } from './locales/fr.ts';
+import { hi } from './locales/hi.ts';
+import { pt } from './locales/pt.ts';
+import { ru } from './locales/ru.ts';
+import { zh } from './locales/zh.ts';
+
 const en = {
   appTitle: 'PDF Scanner',
   description: 'Scan documents and download a PDF without uploading your images.',
   localProcessing: 'Local processing',
-  heading: 'Scan a document',
+  languageLabel: 'Language',
+  heading: 'Scan and export a PDF without metadata',
   intro: 'Capture or import pages and download them as a single PDF.',
   scanArea: 'Scan area',
   addPage: 'Add a page',
@@ -70,13 +79,13 @@ const en = {
 };
 
 export type Message = keyof typeof en;
-export type Language = 'en' | 'es';
 
 const es: Record<Message, string> = {
   appTitle: 'Escáner PDF',
   description: 'Escanea documentos y descarga un PDF sin enviar tus imágenes.',
   localProcessing: 'Procesamiento local',
-  heading: 'Escanear documento',
+  languageLabel: 'Idioma',
+  heading: 'Escanea y exporta un PDF sin metadatos',
   intro: 'Captura o importa páginas y descárgalas en un solo PDF.',
   scanArea: 'Área de escaneo',
   addPage: 'Añade una página',
@@ -143,7 +152,13 @@ const es: Record<Message, string> = {
   noPages: 'Añade al menos una página.',
 };
 
-const copy = { en, es };
+const copy = { en, es, ru, 'zh-Hans': zh, hi, ar, fr, bn, 'pt-BR': pt };
+
+export type Language = keyof typeof copy;
+
+export function isLanguage(value: string): value is Language {
+  return Object.hasOwn(copy, value);
+}
 
 export function translate(language: Language, message: Message, number?: number) {
   const text = copy[language][message];

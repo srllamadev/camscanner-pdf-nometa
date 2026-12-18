@@ -13,28 +13,28 @@
         <div class="brand"><span class="brand-mark" data-icon="scan"></span><span data-copy="appTitle">PDF Scanner</span></div>
         <div class="header-actions">
           <span class="local-label"><span data-icon="lock"></span><span data-copy="localProcessing">Local processing</span></span>
-          <button id="language-toggle" class="language-toggle" type="button" lang="es" aria-label="Cambiar a español" title="Cambiar a español">
-            <svg class="flag flag-es" viewBox="0 0 24 16" aria-hidden="true">
-              <path fill="#c91f37" d="M0 0h24v16H0z"/>
-              <path fill="#ffc946" d="M0 4h24v8H0z"/>
-              <path fill="#c91f37" d="M6 6h4v3a2 2 0 0 1-4 0z"/>
-            </svg>
-            <svg class="flag flag-en" viewBox="0 0 24 16" aria-hidden="true">
-              <path fill="#18376e" d="M0 0h24v16H0z"/>
-              <path stroke="#fff" stroke-width="3.6" d="m0 0 24 16M24 0 0 16"/>
-              <path stroke="#c91f37" stroke-width="1.2" d="m0 0 24 16M24 0 0 16"/>
-              <path stroke="#fff" stroke-width="5" d="M12 0v16M0 8h24"/>
-              <path stroke="#c91f37" stroke-width="3" d="M12 0v16M0 8h24"/>
-            </svg>
-            <span id="language-code" aria-hidden="true">ES</span>
-          </button>
+          <div class="language-picker">
+            <span class="language-globe" data-icon="globe"></span>
+            <select id="language-select" aria-label="Language" data-copy-label="languageLabel">
+              <option value="en" lang="en" selected>English</option>
+              <option value="es" lang="es">Español</option>
+              <option value="ru" lang="ru">Русский</option>
+              <option value="zh-Hans" lang="zh-Hans">简体中文</option>
+              <option value="hi" lang="hi">हिन्दी</option>
+              <option value="ar" lang="ar" dir="rtl">العربية</option>
+              <option value="fr" lang="fr">Français</option>
+              <option value="bn" lang="bn">বাংলা</option>
+              <option value="pt-BR" lang="pt-BR">Português</option>
+            </select>
+            <span class="language-chevron" data-icon="down"></span>
+          </div>
         </div>
       </div>
     </header>
 
     <main class="frame">
       <div class="intro">
-        <h1 data-copy="heading">Scan a document</h1>
+        <h1 data-copy="heading">Scan and export a PDF without metadata</h1>
         <p data-copy="intro">Capture or import pages and download them as a single PDF.</p>
       </div>
 

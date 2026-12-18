@@ -1,6 +1,6 @@
 import './style.css';
 import { icon, type IconName } from './icons.ts';
-import { ScanError, translate, type Language, type Message } from './i18n.ts';
+import { isLanguage, ScanError, translate, type Language, type Message } from './i18n.ts';
 import { buildPdf } from './pdf.ts';
 import {
   decodePhoto, drawSource, fullCorners, preparePage, releaseCanvas, rotatePhoto, validCorners,
@@ -17,7 +17,7 @@ function element<T extends HTMLElement>(id: string): T {
 }
 
 const views = { start: element('start-view'), camera: element('camera-view'), editor: element('editor-view') };
-const languageToggle = element<HTMLButtonElement>('language-toggle');
+const languageSelect = element<HTMLSelectElement>('language-select');
 const status = element('status');
 const openCamera = element<HTMLButtonElement>('open-camera');
 const openFiles = element<HTMLButtonElement>('open-files');
@@ -82,6 +82,8 @@ function showError(error: unknown) {
 
 function applyLanguage() {
   document.documentElement.lang = language;
+  document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+  languageSelect.value = language;
   document.title = t('appTitle');
   document.querySelector('meta[name="description"]')?.setAttribute('content', t('description'));
   for (const node of document.querySelectorAll<HTMLElement>('[data-copy]')) {
@@ -93,12 +95,6 @@ function applyLanguage() {
     if (node.hasAttribute('title')) node.title = label;
   }
 
-  const target = language === 'en' ? 'es' : 'en';
-  const label = target === 'es' ? 'Cambiar a español' : 'Switch to English';
-  languageToggle.lang = target;
-  languageToggle.setAttribute('aria-label', label);
-  languageToggle.title = label;
-  element('language-code').textContent = target.toUpperCase();
   renderStatus();
   renderPages();
 }
@@ -411,9 +407,12 @@ async function exportPdf() {
   }
 }
 
-languageToggle.addEventListener('click', () => {
-  language = language === 'en' ? 'es' : 'en';
-  applyLanguage();
+languageSelect.addEventListener('change', () => {
+  const value = languageSelect.value;
+  if (isLanguage(value)) {
+    language = value;
+    applyLanguage();
+  }
 });
 openCamera.addEventListener('click', () => {
   takePhoto.hidden = false;
