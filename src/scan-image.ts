@@ -1,4 +1,5 @@
 import { cleanJpeg } from './jpeg.ts';
+import { ScanError } from './i18n.ts';
 
 export const MAX_INPUT_BYTES = 24 * 1024 * 1024;
 const MAX_EDGE = 2600;
@@ -23,7 +24,7 @@ function resizeCanvas(canvas: HTMLCanvasElement, width: number, height: number) 
   canvas.width = Math.max(1, Math.round(width));
   canvas.height = Math.max(1, Math.round(height));
   const context = canvas.getContext('2d');
-  if (!context) throw new Error('Este navegador no pudo preparar la edición de imágenes.');
+  if (!context) throw new ScanError('editingUnavailable');
   return context;
 }
 
@@ -33,7 +34,7 @@ export function releaseCanvas(canvas: HTMLCanvasElement) {
 }
 
 export function drawSource(canvas: HTMLCanvasElement, source: CanvasImageSource, width: number, height: number) {
-  if (width < 1 || height < 1) throw new Error('La imagen está vacía.');
+  if (width < 1 || height < 1) throw new ScanError('emptyImage');
   const scale = Math.min(1, MAX_EDGE / Math.max(width, height));
   const context = resizeCanvas(canvas, width * scale, height * scale);
   context.imageSmoothingQuality = 'high';
@@ -43,11 +44,11 @@ export function drawSource(canvas: HTMLCanvasElement, source: CanvasImageSource,
 }
 
 export async function decodePhoto(file: Blob) {
-  if (file.size > MAX_INPUT_BYTES) throw new Error('La imagen supera el límite de 24 MiB.');
+  if (file.size > MAX_INPUT_BYTES) throw new ScanError('imageTooLarge');
   try {
     return await createImageBitmap(file, { imageOrientation: 'from-image' });
   } catch {
-    throw new Error('No se pudo abrir la imagen. Prueba con JPG, PNG o WebP.');
+    throw new ScanError('cannotOpenImage');
   }
 }
 
@@ -66,7 +67,7 @@ export function rotatePhoto(canvas: HTMLCanvasElement) {
 
 async function encodeJpeg(canvas: HTMLCanvasElement, quality: number) {
   const encoded = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
-  if (!encoded) throw new Error('No se pudo preparar la imagen.');
+  if (!encoded) throw new ScanError('cannotPrepareImage');
   return cleanJpeg(new Uint8Array(await encoded.arrayBuffer()));
 }
 
@@ -104,7 +105,7 @@ async function cropPerspective(source: HTMLCanvasElement, corners: Corners, targ
   const scale = Math.min(1, MAX_EDGE / Math.max(outWidth, outHeight));
   const context = resizeCanvas(target, outWidth * scale, outHeight * scale);
   const srcContext = source.getContext('2d');
-  if (!srcContext) throw new Error('No se pudo leer la imagen.');
+  if (!srcContext) throw new ScanError('cannotReadImage');
   const input = srcContext.getImageData(0, 0, width, height).data;
   const output = context.createImageData(target.width, target.height);
 

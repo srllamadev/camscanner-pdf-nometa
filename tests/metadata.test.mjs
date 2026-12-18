@@ -31,7 +31,7 @@ test('removes metadata blocks and bytes after the end of the image', async () =>
   const sanitized = await cleanJpeg(source).arrayBuffer();
   // Compare the coding bytes directly, omitting the initial JFIF header.
   assert.deepEqual(Buffer.from(sanitized), Buffer.concat([jpeg.subarray(0, 2), jpeg.subarray(20)]));
-  assert.throws(() => cleanJpeg(source.subarray(0, source.length - 24)), /JPEG válida/);
+  assert.throws(() => cleanJpeg(source.subarray(0, source.length - 24)), { code: 'invalidJpeg' });
 });
 
 test('multipage PDF omits document and image metadata and embeds only the clean JPEG', async () => {

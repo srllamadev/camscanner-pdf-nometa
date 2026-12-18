@@ -26,10 +26,15 @@ h1, h2, h3, p { margin: 0; }
 .topbar { border-bottom: 1px solid #222d36; background: #0e141b; }
 .topbar-inner { display: flex; align-items: center; justify-content: space-between; min-height: 66px; gap: 10px; }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; letter-spacing: -.035em; }
-.brand-pdf { color: var(--accent); margin-left: -4px; }
 .brand-mark { display: grid; place-items: center; width: 35px; height: 35px; margin-right: 2px; border-radius: 9px; background: var(--accent); color: var(--accent-ink); }
-.local-label { display: flex; gap: 6px; align-items: center; color: #a6c6b9; font-size: .77rem; white-space: nowrap; }
+.header-actions { display: flex; align-items: center; gap: 14px; }
+.local-label { display: none; gap: 6px; align-items: center; color: #a6c6b9; font-size: .77rem; white-space: nowrap; }
 .local-label svg { width: 15px; height: 15px; }
+.language-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; min-width: 62px; padding-inline: 8px; border: 1px solid #33434d; border-radius: 8px; background: #19242c; color: #e5ecec; cursor: pointer; font-size: .76rem; font-weight: 650; }
+.language-toggle:hover { background: #26363e; border-color: #537069; }
+.language-toggle .flag { width: 22px; height: auto; border-radius: 2px; }
+.language-toggle[lang="es"] .flag-en, .language-toggle[lang="en"] .flag-es { display: none; }
+@media (min-width: 26rem) { .local-label { display: flex; } }
 .intro { padding-block: 28px 24px; }
 .intro h1 { font-size: clamp(1.85rem, 5vw, 3.3rem); line-height: 1.08; font-weight: 650; letter-spacing: -.065em; }
 .intro p { margin-top: 10px; color: var(--muted); line-height: 1.55; }

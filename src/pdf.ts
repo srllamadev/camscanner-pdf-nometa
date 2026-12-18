@@ -1,7 +1,8 @@
 import { PageSizes, PDFDocument } from 'pdf-lib';
+import { ScanError } from './i18n.ts';
 
 export async function buildPdf(images: readonly Blob[]): Promise<Blob> {
-  if (images.length === 0) throw new Error('Añade al menos una página.');
+  if (images.length === 0) throw new ScanError('noPages');
   const pdf = await PDFDocument.create({ updateMetadata: false });
   const [a4Width, a4Height] = PageSizes.A4;
   const margin = 18;

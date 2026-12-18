@@ -1,30 +1,47 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="description" content="Escanea documentos y descarga un PDF sin enviar tus imágenes.">
+    <meta name="description" content="Scan documents and download a PDF without uploading your images.">
     <meta name="theme-color" content="#0c1015">
-    <title>Escáner PDF</title>
+    <title>PDF Scanner</title>
   </head>
   <body>
     <header class="topbar">
       <div class="frame topbar-inner">
-        <div class="brand"><span class="brand-mark" data-icon="scan"></span> Escáner<span class="brand-pdf">PDF</span></div>
-        <span class="local-label"><span data-icon="lock"></span> Procesamiento local</span>
+        <div class="brand"><span class="brand-mark" data-icon="scan"></span><span data-copy="appTitle">PDF Scanner</span></div>
+        <div class="header-actions">
+          <span class="local-label"><span data-icon="lock"></span><span data-copy="localProcessing">Local processing</span></span>
+          <button id="language-toggle" class="language-toggle" type="button" lang="es" aria-label="Cambiar a español" title="Cambiar a español">
+            <svg class="flag flag-es" viewBox="0 0 24 16" aria-hidden="true">
+              <path fill="#c91f37" d="M0 0h24v16H0z"/>
+              <path fill="#ffc946" d="M0 4h24v8H0z"/>
+              <path fill="#c91f37" d="M6 6h4v3a2 2 0 0 1-4 0z"/>
+            </svg>
+            <svg class="flag flag-en" viewBox="0 0 24 16" aria-hidden="true">
+              <path fill="#18376e" d="M0 0h24v16H0z"/>
+              <path stroke="#fff" stroke-width="3.6" d="m0 0 24 16M24 0 0 16"/>
+              <path stroke="#c91f37" stroke-width="1.2" d="m0 0 24 16M24 0 0 16"/>
+              <path stroke="#fff" stroke-width="5" d="M12 0v16M0 8h24"/>
+              <path stroke="#c91f37" stroke-width="3" d="M12 0v16M0 8h24"/>
+            </svg>
+            <span id="language-code" aria-hidden="true">ES</span>
+          </button>
+        </div>
       </div>
     </header>
 
     <main class="frame">
       <div class="intro">
-        <h1>Escanear documento</h1>
-        <p>Captura o importa páginas y descárgalas en un solo PDF.</p>
+        <h1 data-copy="heading">Scan a document</h1>
+        <p data-copy="intro">Capture or import pages and download them as a single PDF.</p>
       </div>
 
       <div class="workspace">
         <section class="panel scan-panel" aria-labelledby="scan-title">
           <div class="panel-heading">
-            <h2 id="scan-title"><span data-icon="scan"></span> Área de escaneo</h2>
+            <h2 id="scan-title"><span data-icon="scan"></span><span data-copy="scanArea">Scan area</span></h2>
           </div>
 
           <div id="start-view" class="start-view">
@@ -34,55 +51,55 @@
               <div class="scan-line"></div>
             </div>
             <div class="start-copy">
-              <h3 id="start-title">Añade una página</h3>
-              <p id="start-description">Usa la cámara o selecciona imágenes de tu dispositivo.</p>
+              <h3 id="start-title">Add a page</h3>
+              <p id="start-description">Use your camera or select images from your device.</p>
             </div>
             <div class="actions start-actions">
-              <button id="open-camera" class="button primary" type="button"><span data-icon="camera"></span> Abrir cámara</button>
-              <button id="open-files" class="button secondary" type="button"><span data-icon="import"></span> Importar imágenes</button>
+              <button id="open-camera" class="button primary" type="button"><span data-icon="camera"></span><span data-copy="openCamera">Open camera</span></button>
+              <button id="open-files" class="button secondary" type="button"><span data-icon="import"></span><span data-copy="importImages">Import images</span></button>
             </div>
           </div>
 
           <div id="camera-view" class="tool-view" hidden>
             <div class="viewfinder">
-              <video id="camera-video" autoplay muted playsinline aria-label="Vista previa de la cámara"></video>
+              <video id="camera-video" autoplay muted playsinline aria-label="Camera preview" data-copy-label="cameraPreview"></video>
               <div id="camera-guide" class="camera-guide" aria-hidden="true" hidden></div>
-              <p id="camera-message" class="camera-message">Abriendo cámara…</p>
+              <p id="camera-message" class="camera-message">Opening camera…</p>
             </div>
             <div class="actions tool-actions">
-              <button id="close-camera" class="button secondary" type="button">Cerrar cámara</button>
-              <button id="device-camera" class="button secondary" type="button" hidden><span data-icon="camera"></span> Usar cámara del dispositivo</button>
-              <button id="take-photo" class="button primary" type="button" disabled><span data-icon="camera"></span> Capturar página</button>
+              <button id="close-camera" class="button secondary" type="button" data-copy="closeCamera">Close camera</button>
+              <button id="device-camera" class="button secondary" type="button" hidden><span data-icon="camera"></span><span data-copy="deviceCamera">Use device camera</span></button>
+              <button id="take-photo" class="button primary" type="button" disabled><span data-icon="camera"></span><span data-copy="takePhoto">Capture page</span></button>
             </div>
           </div>
 
           <div id="editor-view" class="tool-view" hidden>
             <div class="editor-heading">
               <div>
-                <h3 id="editor-title">Ajusta el recorte</h3>
-                <p id="crop-help">Arrastra las esquinas o muévelas con las flechas del teclado.</p>
+                <h3 id="editor-title">Adjust crop</h3>
+                <p id="crop-help" data-copy="cropHelp">Drag the corners or move them with the arrow keys.</p>
               </div>
               <div class="editor-tools">
-                <button id="rotate" class="icon-button" type="button" aria-label="Girar 90 grados" title="Girar 90 grados"><span data-icon="rotate"></span></button>
-                <button id="reset-crop" class="icon-button" type="button" aria-label="Restaurar recorte completo" title="Restaurar recorte completo"><span data-icon="expand"></span></button>
+                <button id="rotate" class="icon-button" type="button" aria-label="Rotate 90 degrees" title="Rotate 90 degrees" data-copy-label="rotate"><span data-icon="rotate"></span></button>
+                <button id="reset-crop" class="icon-button" type="button" aria-label="Reset crop" title="Reset crop" data-copy-label="resetCrop"><span data-icon="expand"></span></button>
               </div>
             </div>
             <div class="crop-container">
               <div id="crop-stage" class="crop-stage">
-                <canvas id="editor-canvas" role="img" aria-label="Imagen de la página que se va a recortar"></canvas>
+                <canvas id="editor-canvas" role="img" aria-label="Page image to crop" data-copy-label="cropImage"></canvas>
                 <svg class="crop-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
                   <path id="crop-shade" fill-rule="evenodd"></path>
                   <polygon id="crop-outline" vector-effect="non-scaling-stroke"></polygon>
                 </svg>
-                <button class="handle" type="button" aria-label="Esquina superior izquierda" aria-describedby="crop-help"></button>
-                <button class="handle" type="button" aria-label="Esquina superior derecha" aria-describedby="crop-help"></button>
-                <button class="handle" type="button" aria-label="Esquina inferior derecha" aria-describedby="crop-help"></button>
-                <button class="handle" type="button" aria-label="Esquina inferior izquierda" aria-describedby="crop-help"></button>
+                <button class="handle" type="button" aria-label="Top-left corner" data-copy-label="topLeft" aria-describedby="crop-help"></button>
+                <button class="handle" type="button" aria-label="Top-right corner" data-copy-label="topRight" aria-describedby="crop-help"></button>
+                <button class="handle" type="button" aria-label="Bottom-right corner" data-copy-label="bottomRight" aria-describedby="crop-help"></button>
+                <button class="handle" type="button" aria-label="Bottom-left corner" data-copy-label="bottomLeft" aria-describedby="crop-help"></button>
               </div>
             </div>
             <div class="actions tool-actions">
-              <button id="cancel-edit" class="button secondary" type="button">Cancelar</button>
-              <button id="confirm-edit" class="button primary" type="button"><span data-icon="check"></span> <span id="confirm-label">Añadir página</span></button>
+              <button id="cancel-edit" class="button secondary" type="button">Cancel</button>
+              <button id="confirm-edit" class="button primary" type="button"><span data-icon="check"></span><span id="confirm-label">Add page</span></button>
             </div>
           </div>
 
@@ -92,35 +109,35 @@
 
         <aside class="panel pages-panel" aria-labelledby="pages-title">
           <div class="panel-heading pages-heading">
-            <h2 id="pages-title"><span data-icon="layers"></span> Páginas</h2>
+            <h2 id="pages-title"><span data-icon="layers"></span><span data-copy="pages">Pages</span></h2>
             <span id="page-count" class="count" aria-live="polite" aria-atomic="true">0</span>
           </div>
           <div id="empty-pages" class="empty-pages">
             <span class="empty-icon" data-icon="file"></span>
-            <p>Documento vacío</p>
-            <small>Tus páginas aparecerán aquí.</small>
+            <p data-copy="emptyDocument">Empty document</p>
+            <small data-copy="emptyPages">Your pages will appear here.</small>
           </div>
-          <ol id="page-list" class="page-list" aria-label="Orden de las páginas" hidden></ol>
+          <ol id="page-list" class="page-list" aria-label="Page order" data-copy-label="pageOrder" hidden></ol>
           <div class="export">
-            <button id="download" class="button primary export-button" type="button" disabled><span data-icon="download"></span> <span id="download-label">Descargar PDF</span></button>
-            <button id="clear" class="button quiet" type="button" hidden>Vaciar documento</button>
+            <button id="download" class="button primary export-button" type="button" disabled><span data-icon="download"></span><span id="download-label">Download PDF</span></button>
+            <button id="clear" class="button quiet" type="button" data-copy="clearDocument" hidden>Clear document</button>
           </div>
         </aside>
       </div>
 
       <div class="below-workspace">
-        <p class="privacy-note"><span data-icon="shield"></span> Tus imágenes no se suben. La sesión se vacía al exportar.</p>
+        <p class="privacy-note"><span data-icon="shield"></span><span data-copy="privacyNote">Your images stay on your device. The session clears when you export.</span></p>
         <p id="status" role="status" aria-live="polite"></p>
       </div>
     </main>
 
     <dialog id="clear-dialog" aria-labelledby="clear-title">
       <form method="dialog">
-        <h2 id="clear-title">¿Vaciar el documento?</h2>
-        <p>Se quitarán todas las páginas de esta sesión.</p>
+        <h2 id="clear-title" data-copy="clearTitle">Clear the document?</h2>
+        <p data-copy="clearDescription">This will remove all pages from this session.</p>
         <div class="actions tool-actions">
-          <button class="button secondary" value="cancel" autofocus>Volver</button>
-          <button class="button danger" value="clear">Vaciar documento</button>
+          <button class="button secondary" value="cancel" data-copy="goBack" autofocus>Go back</button>
+          <button class="button danger" value="clear" data-copy="clearDocument">Clear document</button>
         </div>
       </form>
     </dialog>

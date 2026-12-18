@@ -1,5 +1,6 @@
 import './style.css';
 import { icon, type IconName } from './icons.ts';
+import { ScanError, translate, type Language, type Message } from './i18n.ts';
 import { buildPdf } from './pdf.ts';
 import {
   decodePhoto, drawSource, fullCorners, preparePage, releaseCanvas, rotatePhoto, validCorners,
@@ -11,11 +12,12 @@ const MAX_PAGE_BYTES = 32 * 1024 * 1024;
 
 function element<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
-  if (!node) throw new Error(`Falta el elemento ${id}`);
+  if (!node) throw new Error(`Missing element ${id}`);
   return node as T;
 }
 
 const views = { start: element('start-view'), camera: element('camera-view'), editor: element('editor-view') };
+const languageToggle = element<HTMLButtonElement>('language-toggle');
 const status = element('status');
 const openCamera = element<HTMLButtonElement>('open-camera');
 const openFiles = element<HTMLButtonElement>('open-files');
@@ -43,6 +45,9 @@ const clearDialog = element<HTMLDialogElement>('clear-dialog');
 
 interface Page { image: Blob; previewUrl: string }
 const pages: Page[] = [];
+let language: Language = 'en';
+let statusMessage: { key: Message; number?: number } | null = null;
+let cameraNotice: Message = 'openingCamera';
 let queuedFiles: File[] = [];
 let mode: keyof typeof views = 'start';
 let busy = false;
@@ -57,13 +62,45 @@ for (const node of document.querySelectorAll<HTMLElement>('[data-icon]')) {
   node.innerHTML = icon(node.dataset.icon as IconName);
 }
 
-function announce(message: string, error = false) {
-  status.textContent = message;
+function t(message: Message, number?: number) {
+  return translate(language, message, number);
+}
+
+function renderStatus() {
+  status.textContent = statusMessage ? t(statusMessage.key, statusMessage.number) : '';
+}
+
+function announce(key: Message | null = null, number?: number, error = false) {
+  statusMessage = key ? { key, number } : null;
+  renderStatus();
   status.toggleAttribute('data-error', error);
 }
 
 function showError(error: unknown) {
-  announce(error instanceof Error ? error.message : 'Ocurrió un error. Intenta de nuevo.', true);
+  announce(error instanceof ScanError ? error.code : 'genericError', undefined, true);
+}
+
+function applyLanguage() {
+  document.documentElement.lang = language;
+  document.title = t('appTitle');
+  document.querySelector('meta[name="description"]')?.setAttribute('content', t('description'));
+  for (const node of document.querySelectorAll<HTMLElement>('[data-copy]')) {
+    node.textContent = t(node.dataset.copy as Message);
+  }
+  for (const node of document.querySelectorAll<HTMLElement>('[data-copy-label]')) {
+    const label = t(node.dataset.copyLabel as Message);
+    node.setAttribute('aria-label', label);
+    if (node.hasAttribute('title')) node.title = label;
+  }
+
+  const target = language === 'en' ? 'es' : 'en';
+  const label = target === 'es' ? 'Cambiar a español' : 'Switch to English';
+  languageToggle.lang = target;
+  languageToggle.setAttribute('aria-label', label);
+  languageToggle.title = label;
+  element('language-code').textContent = target.toUpperCase();
+  renderStatus();
+  renderPages();
 }
 
 function render() {
@@ -71,10 +108,12 @@ function render() {
   const locked = busy || mode !== 'start';
   const atLimit = pages.length === MAX_PAGES;
   openCamera.disabled = openFiles.disabled = locked || atLimit;
-  element('start-title').textContent = atLimit ? 'Documento listo para exportar' : 'Añade una página';
-  element('start-description').textContent = atLimit
-    ? `Alcanzaste el límite de ${MAX_PAGES} páginas.`
-    : 'Usa la cámara o selecciona imágenes de tu dispositivo.';
+  element('start-title').textContent = t(atLimit ? 'readyToExport' : 'addPage');
+  element('start-description').textContent = atLimit ? t('pageLimit', MAX_PAGES) : t('startDescription');
+  cameraMessage.textContent = t(cameraNotice);
+  element('editor-title').textContent = editIndex === null ? t('adjustCrop') : t('editPage', editIndex + 1);
+  element('confirm-label').textContent = t(editIndex === null ? 'addPageAction' : 'saveChanges');
+  cancelEdit.textContent = t(queuedFiles.length ? 'cancelImport' : 'cancel');
   element('page-count').textContent = String(pages.length);
   element('empty-pages').hidden = pages.length > 0;
   pageList.hidden = pages.length === 0;
@@ -84,18 +123,18 @@ function render() {
   download.disabled = locked || pages.length === 0;
   clear.hidden = pages.length === 0;
   clear.disabled = locked;
-  element('download-label').textContent = downloading ? 'Generando PDF…' : 'Descargar PDF';
+  element('download-label').textContent = t(downloading ? 'generatingPdf' : 'download');
   for (const control of [...handles, confirmEdit, cancelEdit, rotate, resetCrop]) control.disabled = busy;
 }
 
-function pageControl(name: IconName, label: string, index: number, action: () => void, boundary = false) {
+function pageControl(name: IconName, message: Message, index: number, action: () => void, boundary = false) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = name === 'trash' ? 'icon-button delete-page' : 'icon-button';
   button.dataset.action = name;
   button.dataset.boundary = String(boundary);
-  button.title = label;
-  button.setAttribute('aria-label', `${label} ${index + 1}`);
+  button.title = t(message, index + 1);
+  button.setAttribute('aria-label', button.title);
   button.innerHTML = icon(name);
   button.addEventListener('click', action);
   return button;
@@ -110,14 +149,14 @@ function renderPages() {
     image.alt = '';
     const label = document.createElement('span');
     label.className = 'page-label';
-    label.textContent = `Página ${index + 1}`;
+    label.textContent = t('page', index + 1);
     const actions = document.createElement('div');
     actions.className = 'page-actions';
     actions.append(
-      pageControl('edit', 'Editar página', index, () => void editPage(index)),
-      pageControl('up', 'Subir página', index, () => movePage(index, -1), index === 0),
-      pageControl('down', 'Bajar página', index, () => movePage(index, 1), index === pages.length - 1),
-      pageControl('trash', 'Eliminar página', index, () => removePage(index)),
+      pageControl('edit', 'editPage', index, () => void editPage(index)),
+      pageControl('up', 'moveUp', index, () => movePage(index, -1), index === 0),
+      pageControl('down', 'moveDown', index, () => movePage(index, 1), index === pages.length - 1),
+      pageControl('trash', 'removePage', index, () => removePage(index)),
     );
     item.append(image, label, actions);
     return item;
@@ -137,7 +176,7 @@ function movePage(index: number, direction: number) {
   [pages[index], pages[destination]] = [pages[destination], pages[index]];
   renderPages();
   focusPage(destination, direction < 0 ? 'up' : 'down');
-  announce(`Página movida a la posición ${destination + 1}.`);
+  announce('pageMoved', destination + 1);
 }
 
 function removePage(index: number) {
@@ -145,7 +184,7 @@ function removePage(index: number) {
   URL.revokeObjectURL(removed.previewUrl);
   renderPages();
   focusPage(Math.min(index, pages.length - 1), 'trash');
-  announce(`Página ${index + 1} eliminada.`);
+  announce('pageRemoved', index + 1);
 }
 
 function stopCamera() {
@@ -174,15 +213,15 @@ async function startCamera() {
   if (mode !== 'start' || busy || pages.length >= MAX_PAGES) return;
   const request = ++cameraRequest;
   mode = 'camera';
-  announce('');
-  cameraMessage.textContent = 'Abriendo cámara…';
+  announce();
+  cameraNotice = 'openingCamera';
   cameraMessage.hidden = false;
   cameraGuide.hidden = deviceCamera.hidden = true;
   takePhoto.disabled = true;
   render();
   closeCamera.focus();
   try {
-    if (!navigator.mediaDevices?.getUserMedia) throw new Error('La cámara en vivo requiere una conexión HTTPS.');
+    if (!navigator.mediaDevices?.getUserMedia) throw new ScanError('cameraHttps');
     const stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1920 } },
       audio: false,
@@ -197,9 +236,8 @@ async function startCamera() {
   } catch (error) {
     if (request !== cameraRequest) return;
     stopCamera();
-    cameraMessage.textContent = error instanceof DOMException
-      ? 'No se pudo abrir la cámara. Revisa el permiso o usa la cámara del dispositivo.'
-      : error instanceof Error ? error.message : 'No se pudo abrir la cámara.';
+    cameraNotice = error instanceof ScanError ? error.code : 'cameraUnavailable';
+    cameraMessage.textContent = t(cameraNotice);
     cameraMessage.hidden = deviceCamera.hidden = false;
     takePhoto.hidden = true;
   }
@@ -227,9 +265,6 @@ function openEditor(index: number | null) {
   editIndex = index;
   corners = fullCorners();
   cropStage.style.setProperty('--image-ratio', String(cropCanvas.width / cropCanvas.height));
-  element('editor-title').textContent = index === null ? 'Ajusta el recorte' : `Editar página ${index + 1}`;
-  element('confirm-label').textContent = index === null ? 'Añadir página' : 'Guardar cambios';
-  cancelEdit.textContent = queuedFiles.length ? 'Cancelar importación' : 'Cancelar';
   mode = 'editor';
   updateCorners();
 }
@@ -277,14 +312,14 @@ function importFiles(selected: File[]) {
   stopCamera();
   const available = MAX_PAGES - pages.length;
   queuedFiles = selected.slice(0, available);
-  announce(selected.length > available ? `Puedes añadir ${available} páginas más a este documento.` : '');
+  announce(selected.length > available ? 'pagesRemaining' : null, available);
   if (queuedFiles.length) void nextFile();
 }
 
 async function editPage(index: number) {
   const { signal } = session;
   busy = true;
-  announce('');
+  announce();
   render();
   try {
     await drawFile(pages[index].image, signal);
@@ -307,12 +342,12 @@ async function savePage() {
   const index = editIndex;
   busy = true;
   render();
-  announce('Preparando página…');
+  announce('preparingPage');
   try {
     const { image, thumbnail } = await preparePage(cropCanvas, corners, signal);
     signal.throwIfAborted();
     const total = pages.reduce((size, page, position) => size + (position === index ? 0 : page.image.size), image.size);
-    if (total > MAX_PAGE_BYTES) throw new Error('El documento supera los 32 MiB. Divide el escaneo en varios PDF.');
+    if (total > MAX_PAGE_BYTES) throw new ScanError('documentTooLarge');
     const page = { image, previewUrl: URL.createObjectURL(thumbnail) };
     if (index === null) pages.push(page);
     else {
@@ -334,7 +369,8 @@ async function savePage() {
   mode = 'start';
   busy = false;
   renderPages();
-  announce(index === null ? `Página ${pages.length} añadida.` : `Página ${index + 1} actualizada.`);
+  if (index === null) announce('pageAdded', pages.length);
+  else announce('pageUpdated', index + 1);
   if (queuedFiles.length) void nextFile();
   else if (index === null) (download.disabled ? openFiles : download).focus();
   else focusPage(index);
@@ -343,16 +379,17 @@ async function savePage() {
 async function exportPdf() {
   if (mode !== 'start' || busy || !pages.length) return;
   const { signal } = session;
+  const filename = t('filename');
   busy = downloading = true;
   render();
-  announce('Generando PDF…');
+  announce('generatingPdf');
   try {
     const pdf = await buildPdf(pages.map((page) => page.image));
     signal.throwIfAborted();
     const url = URL.createObjectURL(pdf);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'escaneo.pdf';
+    link.download = filename;
     document.body.append(link);
     try {
       link.click();
@@ -362,7 +399,7 @@ async function exportPdf() {
       window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
     }
     resetSession();
-    announce('Descarga iniciada. Sesión vacía.');
+    announce('downloadStarted');
     openFiles.focus();
   } catch (error) {
     if (!signal.aborted) {
@@ -374,6 +411,10 @@ async function exportPdf() {
   }
 }
 
+languageToggle.addEventListener('click', () => {
+  language = language === 'en' ? 'es' : 'en';
+  applyLanguage();
+});
 openCamera.addEventListener('click', () => {
   takePhoto.hidden = false;
   void startCamera();
@@ -470,7 +511,7 @@ cancelEdit.addEventListener('click', () => {
   render();
   if (index === null) openFiles.focus();
   else focusPage(index);
-  announce('Edición cancelada.');
+  announce('editCanceled');
 });
 
 download.addEventListener('click', () => void exportPdf());
@@ -481,11 +522,11 @@ clear.addEventListener('click', () => {
 clearDialog.addEventListener('close', () => {
   if (clearDialog.returnValue !== 'clear') return;
   resetSession();
-  announce('Documento vacío.');
+  announce('documentCleared');
   openFiles.focus();
 });
 window.addEventListener('pagehide', () => {
   resetSession();
-  announce('');
+  announce();
 });
-renderPages();
+applyLanguage();
